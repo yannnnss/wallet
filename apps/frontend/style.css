@@ -70,6 +70,17 @@ button:hover {
   text-align: left;
 }
 
+#copyBtn {
+  width: auto;
+  padding: 6px 12px;
+  margin: 0 0 0 8px;
+  font-size: 13px;
+}
+
+#copyBtn[hidden] {
+  display: none;
+}
+
 #address {
   font-family: monospace;
   font-size: 13px;

@@ -4,9 +4,44 @@ const statusEl = document.getElementById("status");
 const addressEl = document.getElementById("address");
 const networkEl = document.getElementById("network");
 const balanceEl = document.getElementById("balance");
+const copyBtn = document.getElementById("copyBtn");
 
 // Avalanche Fuji Testnet chainId (hex)
 const AVALANCHE_FUJI_CHAIN_ID = "0xa869";
+
+// Alamat lengkap yang sedang terhubung (untuk disalin)
+let currentAddress = null;
+
+// Tampilkan alamat dalam bentuk singkat, contoh: 0x1234...abcd
+function shortenAddress(address) {
+  return address.slice(0, 6) + "..." + address.slice(-4);
+}
+
+// Salin alamat lengkap ke clipboard
+async function copyAddress() {
+  if (!currentAddress) {
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(currentAddress);
+  } catch (error) {
+    // Fallback untuk browser tanpa akses Clipboard API
+    const textarea = document.createElement("textarea");
+    textarea.value = currentAddress;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+  }
+
+  copyBtn.textContent = "Disalin ✅";
+  setTimeout(() => {
+    copyBtn.textContent = "📋 Salin";
+  }, 2000);
+}
+
+copyBtn.addEventListener("click", copyAddress);
 
 function formatAvaxBalance(balanceWei) {
   const balance = parseInt(balanceWei, 16);
@@ -63,7 +98,9 @@ async function connectWallet() {
     });
 
     const address = accounts[0];
-    addressEl.textContent = address;
+    currentAddress = address;
+    addressEl.textContent = shortenAddress(address);
+    copyBtn.hidden = false;
 
     console.log({ address });
 
@@ -99,6 +136,8 @@ async function connectWallet() {
   } catch (error) {
     console.error(error);
     statusEl.textContent = "Connection Failed ❌";
+    currentAddress = null;
+    copyBtn.hidden = true;
   }
 }
 
