@@ -49,6 +49,17 @@ button:hover {
   background-color: #d73737;
 }
 
+#copyBtn {
+  width: auto;
+  padding: 6px 12px;
+  margin: 0 0 0 8px;
+  font-size: 13px;
+}
+
+#copyBtn[hidden] {
+  display: none;
+}
+
 .card {
   background: rgba(0, 0, 0, 0.25);
   padding: 16px;
