@@ -1,18 +1,4 @@
-const connectBtn = document.getElementById("connectBtn");
 const disconnectBtn = document.getElementById("disconnectBtn");
-const statusEl = document.getElementById("status");
-const addressEl = document.getElementById("address");
-const networkEl = document.getElementById("network");
-const balanceEl = document.getElementById("balance");
-
-// Avalanche Fuji Testnet chainId (hex)
-const AVALANCHE_FUJI_CHAIN_ID = "0xa869";
-
-function formatAvaxBalance(balanceWei) {
-  const balance = parseInt(balanceWei, 16);
-  console.log({ balance });
-  return (balance / 1e18).toFixed(4);
-}
 
 // Kembalikan tampilan ke kondisi belum terhubung
 function resetWalletUI() {
@@ -30,6 +16,41 @@ function resetWalletUI() {
 function disconnectWallet() {
   resetWalletUI();
   statusEl.textContent = "Disconnected";
+}
+
+disconnectBtn.addEventListener("click", disconnectWallet);
+
+// Perbarui status otomatis saat pengguna ganti akun/network di wallet,
+// tanpa perlu refresh halaman.
+if (typeof window.ethereum !== "undefined") {
+  // Akun diganti atau diputus di wallet
+  window.ethereum.on("accountsChanged", (accounts) => {
+    if (accounts.length === 0) {
+      resetWalletUI();
+    } else {
+      connectWallet();
+    }
+  });
+
+  // Network diganti di wallet
+  window.ethereum.on("chainChanged", () => {
+    connectWallet();
+  });
+}
+
+const connectBtn = document.getElementById("connectBtn");
+const statusEl = document.getElementById("status");
+const addressEl = document.getElementById("address");
+const networkEl = document.getElementById("network");
+const balanceEl = document.getElementById("balance");
+
+// Avalanche Fuji Testnet chainId (hex)
+const AVALANCHE_FUJI_CHAIN_ID = "0xa869";
+
+function formatAvaxBalance(balanceWei) {
+  const balance = parseInt(balanceWei, 16);
+  console.log({ balance });
+  return (balance / 1e18).toFixed(4);
 }
 
 async function connectWallet() {
@@ -50,9 +71,9 @@ async function connectWallet() {
 
     const address = accounts[0];
     addressEl.textContent = address;
-    disconnectBtn.hidden = false;
 
     console.log({ address });
+    disconnectBtn.hidden = false;
 
     // Get chainId
     const chainId = await window.ethereum.request({
@@ -83,28 +104,9 @@ async function connectWallet() {
     }
   } catch (error) {
     console.error(error);
-    statusEl.textContent = "Connection Failed ❌";
     disconnectBtn.hidden = true;
+    statusEl.textContent = "Connection Failed ❌";
   }
 }
 
 connectBtn.addEventListener("click", connectWallet);
-disconnectBtn.addEventListener("click", disconnectWallet);
-
-// Perbarui status otomatis saat pengguna ganti akun/network di wallet,
-// tanpa perlu refresh halaman.
-if (typeof window.ethereum !== "undefined") {
-  // Akun diganti atau diputus di wallet
-  window.ethereum.on("accountsChanged", (accounts) => {
-    if (accounts.length === 0) {
-      resetWalletUI();
-    } else {
-      connectWallet();
-    }
-  });
-
-  // Network diganti di wallet
-  window.ethereum.on("chainChanged", () => {
-    connectWallet();
-  });
-}
