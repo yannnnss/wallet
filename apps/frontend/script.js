@@ -1,3 +1,43 @@
+const disconnectBtn = document.getElementById("disconnectBtn");
+
+// Kembalikan tampilan ke kondisi belum terhubung
+function resetWalletUI() {
+  statusEl.textContent = "Not Connected";
+  statusEl.style.color = "";
+  addressEl.textContent = "-";
+  networkEl.textContent = "-";
+  balanceEl.textContent = "-";
+  disconnectBtn.hidden = true;
+}
+
+// Provider wallet (Core/MetaMask) tidak menyediakan API disconnect,
+// jadi disconnect di sini berarti membersihkan status di dApp saja.
+// Wallet tetap terhubung di sisi extension sampai pengguna memutusnya manual.
+function disconnectWallet() {
+  resetWalletUI();
+  statusEl.textContent = "Disconnected";
+}
+
+disconnectBtn.addEventListener("click", disconnectWallet);
+
+// Perbarui status otomatis saat pengguna ganti akun/network di wallet,
+// tanpa perlu refresh halaman.
+if (typeof window.ethereum !== "undefined") {
+  // Akun diganti atau diputus di wallet
+  window.ethereum.on("accountsChanged", (accounts) => {
+    if (accounts.length === 0) {
+      resetWalletUI();
+    } else {
+      connectWallet();
+    }
+  });
+
+  // Network diganti di wallet
+  window.ethereum.on("chainChanged", () => {
+    connectWallet();
+  });
+}
+
 const connectBtn = document.getElementById("connectBtn");
 const switchBtn = document.getElementById("switchBtn");
 const statusEl = document.getElementById("status");
@@ -103,6 +143,7 @@ async function connectWallet() {
     copyBtn.hidden = false;
 
     console.log({ address });
+    disconnectBtn.hidden = false;
 
     // Get chainId
     const chainId = await window.ethereum.request({
@@ -135,6 +176,7 @@ async function connectWallet() {
     }
   } catch (error) {
     console.error(error);
+    disconnectBtn.hidden = true;
     statusEl.textContent = "Connection Failed ❌";
     currentAddress = null;
     copyBtn.hidden = true;
