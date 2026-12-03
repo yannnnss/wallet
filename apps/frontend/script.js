@@ -93,7 +93,8 @@ function formatAvaxBalance(balanceWei) {
 // jadi pengguna tidak perlu ganti network secara manual.
 async function switchToFuji() {
   if (typeof window.ethereum === "undefined") {
-    alert("Core Wallet tidak terdeteksi. Silakan install Core Wallet.");
+    statusEl.textContent = "Core Wallet tidak terdeteksi. Silakan install Core Wallet.";
+    statusEl.style.color = "#e84118";
     return;
   }
 
@@ -123,7 +124,8 @@ async function switchToFuji() {
 
 async function connectWallet() {
   if (typeof window.ethereum === "undefined") {
-    alert("Core Wallet tidak terdeteksi. Silakan install Core Wallet.");
+    statusEl.textContent = "Core Wallet tidak terdeteksi. Silakan install Core Wallet.";
+    statusEl.style.color = "#e84118";
     return;
   }
 
