@@ -5,6 +5,7 @@ function resetWalletUI() {
   statusEl.textContent = "Not Connected";
   statusEl.style.color = "";
   addressEl.textContent = "-";
+  snowtraceLink.hidden = true;
   networkEl.textContent = "-";
   balanceEl.textContent = "-";
   disconnectBtn.hidden = true;
@@ -45,6 +46,7 @@ const addressEl = document.getElementById("address");
 const networkEl = document.getElementById("network");
 const balanceEl = document.getElementById("balance");
 const copyBtn = document.getElementById("copyBtn");
+const snowtraceLink = document.getElementById("snowtraceLink");
 
 // Avalanche Fuji Testnet chainId (hex)
 const AVALANCHE_FUJI_CHAIN_ID = "0xa869";
@@ -141,6 +143,8 @@ async function connectWallet() {
     currentAddress = address;
     addressEl.textContent = shortenAddress(address);
     copyBtn.hidden = false;
+    snowtraceLink.href = "https://testnet.snowtrace.io/address/" + address;
+    snowtraceLink.hidden = false;
 
     console.log({ address });
     disconnectBtn.hidden = false;
@@ -180,6 +184,7 @@ async function connectWallet() {
     statusEl.textContent = "Connection Failed ❌";
     currentAddress = null;
     copyBtn.hidden = true;
+    snowtraceLink.hidden = true;
   }
 }
 
